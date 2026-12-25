@@ -106,10 +106,10 @@ function render(){
  ${totals.map(x=>`<div class="line"><span class="rank">${end.length?totals.findIndex(y=>y.p===x.p)+1:'–'}</span><div class="team">${team(x.i)}</div><div class="track"><div class="bar" style="--c:${d.c[x.i]};width:${100*x.p/max}%"></div></div><b>${x.p}</b> <small>แต้ม</small></div>`).join('')}
  <p class="muted top">อันดับ 1–4 ได้ ${d.p.join(' / ')} คะแนน</p></section>
  <section class="card"><h2>สรุปเหรียญรางวัล</h2>${totals.map(x=>`<div class="row between entry">${team(x.i)}<strong>🥇 ${x.m[0]}　🥈 ${x.m[1]}　🥉 ${x.m[2]}</strong></div>`).join('')}</section></div>`}
- ${tab===0? `<div class="card"><div class="row between"><h2>รายการที่ยังไม่จบ</h2>${btn('ดูตารางทั้งหมด →','go(1)','link')}</div>${left.slice(0,5).map(entry).join('')||'<div class="empty">'+(list.length?'แข่งขันครบแล้ว':'ยังไม่มีรายการแข่งขันในตัวเลือกนี้')+'</div>'}</div>`:`<div class="grid">${list.map(detail).join('')||'<div class="empty card">ยังไม่มีรายการแข่งขันในตัวเลือกนี้</div>'}</div>`}`
+ ${tab===0? `<div class="card"><div class="row between"><h2>รายการที่ยังไม่จบ</h2>${btn('ดูตารางทั้งหมด →','go(1)','link')}</div>${left.slice(0,5).map(entry).join('')||'<div class="empty">'+(list.length?'แข่งขันครบแล้ว':'ยังไม่มีรายการแข่งขันในตัวเลือกนี้')+'</div>'}</div>`:`<div class="grid">${list.map(e=>detail(e,entry)).join('')||'<div class="empty card">ยังไม่มีรายการแข่งขันในตัวเลือกนี้</div>'}</div>`}`
 }
 const rounds=['รอบรองฯ สาย A','รอบรองฯ สาย B','ชิงอันดับ 3','ชิงชนะเลิศ']
-function detail(e){
+function detail(e,entry){
  return `<section class="card">${entry(e)}${e.ko?pairs_(e).slice(0,4).map(([x,y],i)=>`<div class="entry"><small>${rounds[i]}</small><div class="row between">${team(x)}<b>${e.s[i]?.join(' : ')||'VS'}</b>${team(y)}</div></div>`).join(''):'<p class="top">ลำดับลงสนาม　'+e.draw.map(team).join('　')+'</p>'}
  ${done_(e)?'<p class="top">'+order_(e).map((x,r)=>['🥇','🥈','🥉','④'][r]+team(x)).join('　')+'</p>':''}
  ${token?btn('แก้ไข / บันทึกผล',`edit('${e.i}-${e.j}')`,'primary top'):''}</section>`
@@ -154,7 +154,7 @@ function edit(k){
  draft=k?JSON.parse(JSON.stringify(d.events[k])):{i:sp,j:lv,draw:ids.slice(),ko:sp===''||+sp<11||+sp>=38,s:[null,null,null,null],r:[null,null,null,null]}
  let e=draft
  popup(k?'แก้ไขรายการและผล':'เพิ่มรายการ',`
- <label>ชนิดกีฬา *<select id="sport" required ${k?'disabled':''} onchange="mode.value=(+this.value<11||+this.value>=38)?'ko':'rank';switchMode()">${choices(sports,e.i,'เลือกกีฬา')}</select></label>
+ <label>ชนิดกีฬา *<select id="sport" required ${k?'disabled':''} onchange="document.getElementById('mode').value=(+this.value<11||+this.value>=38)?'ko':'rank';switchMode()">${choices(sports,e.i,'เลือกกีฬา')}</select></label>
  <label>ระดับ *<select required id="level" ${k?'disabled':''}>${choices(levels,e.j,'เลือกระดับ')}</select></label>
  <label>วันและเวลาเริ่ม<input id="time" type="datetime-local" value="${esc(e.time)}"></label><label>สนาม<input id="place" maxlength="80" value="${esc(e.place)}"></label>
  <label>รูปแบบการแข่งขัน<select id="mode" onchange="switchMode()"><option value="ko">แบ่งสาย • แพ้คัดออก</option><option value="rank" ${e.ko?'':'selected'}>ชิงชนะเลิศพร้อมกัน 4 สี</option></select></label>

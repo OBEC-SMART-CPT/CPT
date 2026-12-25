@@ -72,8 +72,8 @@ function resetPassword_(){
 function digest_(s){return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8))}
 function doGet(){
  const out=HtmlService.createHtmlOutputFromFile('Index').setTitle('CPT SPORT DAY 2570').addMetaTag('viewport','width=device-width, initial-scale=1')
- const icon=props.getProperty('favicon')||'https://cdn.jsdelivr.net/gh/OBEC-SMART-CPT/CPT@main/sport-day-2570/icon.svg'
- if(icon)out.setFaviconUrl(icon)
+ const icon=props.getProperty('favicon')||'https://raw.githubusercontent.com/OBEC-SMART-CPT/CPT/main/sport-day-2570/icon.png'
+ try { out.setFaviconUrl(icon) } catch (err) { console.warn('Favicon unavailable') }
  return out
 }
 function lock_(fn){
